@@ -1,4 +1,4 @@
-import type { Ratt, Vader, FetchFn } from "./typer";
+import type { Ratt, Vader, FetchFn } from './typer'
 
 // Dag 8: riktiga nätanrop med fetch.
 // Alla funktioner tar emot fetchFn (som standard den riktiga fetch). I testerna skickar vi in en
@@ -10,14 +10,31 @@ import type { Ratt, Vader, FetchFn } from "./typer";
 //    - Svarar servern med fel (svar.ok är false): kasta new Error(`Servern svarade ${svar.status}`)
 //    - Annars: returnera await svar.json().
 //    Tips: fetch kastar INTE fel för 404 eller 500. Du måste själv kolla svar.ok.
-export async function hamtaJson(url: string, fetchFn: FetchFn = fetch): Promise<unknown> {
-  // TODO
+export async function hamtaJson(
+    url: string,
+    fetchFn: FetchFn = fetch
+): Promise<unknown> {
+    // TODO
+    let errCode: number
+    let err: Error = new Error()
+    let response
+    try {
+        response = await fetchFn(url)
+    } catch {
+        throw new Error('Kunde inte nå servern. Kontrollera din anslutning.')
+    }
+    if (!response.ok) {
+        errCode = response.status
+        err.message = `Servern svarade ${errCode}`
+        throw err.message
+    }
+    return await response.json()
 }
 
 // 2. Hämta menyn från "data/meny.json" med hamtaJson.
 //    Är svaret inte en array: kasta new Error("Menyn hade ett oväntat format").
 export async function hamtaMeny(fetchFn: FetchFn = fetch): Promise<Ratt[]> {
-  // TODO
+    // TODO
 }
 
 // 3. Hämta aktuellt väder från Open-Meteo.
@@ -25,8 +42,12 @@ export async function hamtaMeny(fetchFn: FetchFn = fetch): Promise<Ratt[]> {
 //    Svaret har data.current med temperature_2m, wind_speed_10m och weather_code.
 //    Returnera { temperatur, vindhastighet, kod }.
 //    Saknas data.current: kasta new Error("Oväntat svar från väder-API:et").
-export async function hamtaVader(lat: number, lon: number, fetchFn: FetchFn = fetch): Promise<Vader> {
-  // TODO
+export async function hamtaVader(
+    lat: number,
+    lon: number,
+    fetchFn: FetchFn = fetch
+): Promise<Vader> {
+    // TODO
 }
 
 // 4. Översätt en väderkod (WMO) till svensk text:
@@ -34,5 +55,5 @@ export async function hamtaVader(lat: number, lon: number, fetchFn: FetchFn = fe
 //    61-67 "regn", 71-77 "snö", 80-82 "regnskurar", 85-86 "snöbyar", 95-99 "åska".
 //    Allt annat: "okänt väder".
 export function tolkaVaderkod(kod: number): string {
-  // TODO
+    // TODO
 }
