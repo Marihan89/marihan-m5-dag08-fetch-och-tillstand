@@ -28,13 +28,20 @@ export async function hamtaJson(
         err.message = `Servern svarade ${errCode}`
         throw err.message
     }
-    return await response.json()
+    return response.json()
 }
 
 // 2. Hämta menyn från "data/meny.json" med hamtaJson.
 //    Är svaret inte en array: kasta new Error("Menyn hade ett oväntat format").
 export async function hamtaMeny(fetchFn: FetchFn = fetch): Promise<Ratt[]> {
     // TODO
+    let response
+
+    response = await hamtaJson('data/meny.json', fetchFn)
+    if (!Array.isArray(response)) {
+        throw new Error('Menyn hade ett oväntat format')
+    }
+    return response as Ratt[]
 }
 
 // 3. Hämta aktuellt väder från Open-Meteo.
