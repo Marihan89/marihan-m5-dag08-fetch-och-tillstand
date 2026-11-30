@@ -49,12 +49,32 @@ export async function hamtaMeny(fetchFn: FetchFn = fetch): Promise<Ratt[]> {
 //    Svaret har data.current med temperature_2m, wind_speed_10m och weather_code.
 //    Returnera { temperatur, vindhastighet, kod }.
 //    Saknas data.current: kasta new Error("Oväntat svar från väder-API:et").
+
+export interface WeatherDetails {
+    current: {
+        temperature_2m: number
+        wind_speed_10m: number
+        weather_code: number
+    }
+}
+
 export async function hamtaVader(
     lat: number,
     lon: number,
     fetchFn: FetchFn = fetch
 ): Promise<Vader> {
     // TODO
+    let weatherDetails: WeatherDetails
+    let url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,weather_code,wind_speed_10m&timezone=auto`
+    let response = (await hamtaJson(url, fetchFn)) as WeatherDetails
+    if (!response?.current) {
+        throw new Error('Oväntat svar från väder-API:et')
+    }
+    return {
+        temperatur: response.current.temperature_2m,
+        vindhastighet: response.current.wind_speed_10m,
+        kod: response.current.weather_code
+    }
 }
 
 // 4. Översätt en väderkod (WMO) till svensk text:
@@ -63,4 +83,27 @@ export async function hamtaVader(
 //    Allt annat: "okänt väder".
 export function tolkaVaderkod(kod: number): string {
     // TODO
+    // const weatherRanges = [
+    //     { min: 0, max: 0, description: 'klart' },
+    //     { min: 1, max: 3, description: 'mest klart eller molnigt' },
+    //     { min: 45, max: 45, description: 'dimma' },
+    //     { min: 48, max: 48, description: 'dimma' },
+    //     { min: 51, max: 57, description: 'duggregn' },
+    //     { min: 61, max: 67, description: 'regn' },
+    //     { min: 71, max: 77, description: 'snö' },
+    //     { min: 80, max: 82, description: 'regnskurar' },
+    //     { min: 85, max: 86, description: 'snöbyar' },
+    //     { min: 95, max: 95, description: 'snöbyar' }
+    // ]
+
+    if (kod === 0) return 'klart'
+    else if (1 <= kod && kod <= 3) return 'mest klart eller molnigt'
+    else if (kod === 45 || kod === 48) return 'dimma'
+    else if (51 <= kod && kod <= 57) return 'duggregn'
+    else if (61 <= kod && kod <= 67) return 'regn'
+    else if (71 <= kod && kod <= 77) return 'snö'
+    else if (80 <= kod && kod <= 82) return 'regnskurar'
+    else if (85 <= kod && kod <= 86) return 'snöbyar'
+    else if (95 <= kod && kod <= 99) return 'åska'
+    else return 'okänt väder'
 }
